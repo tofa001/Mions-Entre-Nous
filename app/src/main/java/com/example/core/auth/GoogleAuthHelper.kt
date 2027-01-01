@@ -142,7 +142,11 @@ fun onGoogleSignInClicked(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Erreur d'authentification")
+            val detail = listOfNotNull(
+                e.javaClass.simpleName,
+                e.localizedMessage?.takeIf { it.isNotBlank() }
+            ).joinToString(": ")
+            onAuthError(detail.ifBlank { "Erreur d'authentification" })
         }
     }
 }
