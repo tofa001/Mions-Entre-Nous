@@ -68,6 +68,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
+import com.example.core.auth.isFirebaseInitialized
 import com.example.core.auth.performSignOut
 import com.example.core.data.MionsRepository
 import com.example.core.data.PreferencesRepository
@@ -108,13 +109,21 @@ private sealed interface SubScreen {
 
 @Composable
 fun MionsApp() {
+    val context = LocalContext.current
     val appStrings = remember { AppStrings.forLanguage(AppLanguage.FR) }
+    val firebaseReady = remember(context) { isFirebaseInitialized(context) }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+    var currentUser by remember {
+        mutableStateOf(if (firebaseReady) Firebase.auth.currentUser else null)
+    }
+    DisposableEffect(firebaseReady) {
+        if (!firebaseReady) {
+            onDispose { }
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
+            Firebase.auth.addAuthStateListener(listener)
+            onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        }
     }
 
     CompositionLocalProvider(
@@ -122,9 +131,13 @@ fun MionsApp() {
         LocalLayoutDirection provides LayoutDirection.Ltr
     ) {
         val user = currentUser
-        if (user == null) {
+        if (user == null || !firebaseReady) {
             AuthScreen(
-                onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+                onAuthSuccess = {
+                    if (isFirebaseInitialized(context)) {
+                        currentUser = Firebase.auth.currentUser
+                    }
+                }
             )
         } else {
             val uid = user.uid

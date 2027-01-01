@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.core.auth.attemptAutoSignIn
+import com.example.core.auth.isFirebaseInitialized
 import com.example.core.auth.onGoogleSignInClicked
 import com.example.core.i18n.LocalAppStrings
 import com.example.ui.components.MionsImage
@@ -64,8 +65,14 @@ fun AuthScreen(
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
+    val firebaseReady = remember(context) { isFirebaseInitialized(context) }
     var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember {
+        mutableStateOf<String?>(
+            if (firebaseReady) null
+            else "Configuration Firebase manquante dans cet APK (google-services.json / GOOGLE_SERVICES_JSON)."
+        )
+    }
 
     LaunchedEffect(Unit) {
         attemptAutoSignIn(
