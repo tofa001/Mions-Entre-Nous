@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private user account settings, PII, and GDPR preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "email": { "type": "string", "description": "Private email address." },
+        "city": { "type": "string", "description": "Primary town (default Mions)." },
+        "neighborhood": { "type": "string", "description": "Approximate neighborhood name." },
+        "language": { "type": "string", "enum": ["FR", "AR", "EN"], "description": "Preferred UI language." },
+        "locationSharing": { "type": "boolean", "description": "Whether approximate location sharing is enabled." },
+        "gdprConsent": { "type": "boolean", "description": "GDPR consent flag." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether neighborhood notifications are enabled." },
+        "suspended": { "type": "boolean", "description": "Admin moderation flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "city", "neighborhood", "language", "locationSharing", "gdprConsent", "notificationsEnabled", "suspended", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public neighborhood profile visible to signed-in Mions residents without exposing private email or exact street address.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "city": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "bio": { "type": "string" },
+        "servicesOffered": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "completedServices": { "type": "integer" },
+        "ratingSum": { "type": "integer" },
+        "ratingCount": { "type": "integer" },
+        "followerCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "city", "neighborhood", "verified", "completedServices", "ratingSum", "ratingCount", "followerCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community social news feed publication.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorNeighborhood": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "city": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["NONE", "IMAGE", "VIDEO"] },
+        "mediaRef": { "type": "string" },
+        "approxLat": { "type": "number" },
+        "approxLng": { "type": "number" },
+        "likeCount": { "type": "integer" },
+        "commentCount": { "type": "integer" },
+        "shareCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorNeighborhood", "authorVerified", "city", "neighborhood", "category", "content", "mediaType", "likeCount", "commentCount", "shareCount", "visibility", "status", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or threaded reply on a feed post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorNeighborhood": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorNeighborhood", "content", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Per-user like record for a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ServiceListing": {
+      "title": "ServiceListing",
+      "description": "Local service request or offer listing.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorNeighborhood": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "listingType": { "type": "string", "enum": ["NEED_HELP", "OFFER_HELP"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "city": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "availability": { "type": "string" },
+        "priceLabel": { "type": "string" },
+        "priceEur": { "type": "number" },
+        "free": { "type": "boolean" },
+        "exchangeAllowed": { "type": "boolean" },
+        "mediaRef": { "type": "string" },
+        "approxLat": { "type": "number" },
+        "approxLng": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "REMOVED"] },
+        "completedWithUserId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorNeighborhood", "authorVerified", "listingType", "title", "description", "category", "city", "neighborhood", "availability", "priceLabel", "free", "exchangeAllowed", "status", "visibility", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one private conversation between two neighbors.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "unreadBy": { "type": "array" },
+        "serviceId": { "type": "string" },
+        "serviceTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantNames", "lastMessage", "lastSenderId", "unreadBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message within a 1:1 conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "text": { "type": "string" },
+        "mediaRef": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "participantIds", "text", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified five-star review linked to a service or interaction.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "interactionId": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "targetUserId", "interactionId", "rating", "comment", "visibility", "createdAt"]
+    },
+    "CommunityItem": {
+      "title": "CommunityItem",
+      "description": "Local events, announcements, volunteering, donations, exchanges, lost & found, and recommendations.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["EVENT", "ANNOUNCEMENT", "DONATION", "EXCHANGE", "LOST_FOUND", "RECOMMENDATION", "DISCUSSION", "VOLUNTEERING"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "city": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "mediaRef": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "itemType", "title", "description", "city", "neighborhood", "visibility", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification for messages, likes, comments, replies, reviews, and services.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["MESSAGE", "LIKE", "COMMENT", "REPLY", "REVIEW", "SERVICE", "LOCAL_POST"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "refId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "body", "actorId", "actorName", "read", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User report for inappropriate content or abusive accounts.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["POST", "SERVICE", "USER", "MESSAGE", "COMMUNITY"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "CategoryConfig": {
+      "title": "CategoryConfig",
+      "description": "Admin-managed neighborhood category definition.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string" },
+        "labelFr": { "type": "string" },
+        "labelAr": { "type": "string" },
+        "labelEn": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["COMMUNITY"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "labelFr", "labelAr", "labelEn", "active", "sortOrder", "visibility", "createdAt", "updatedAt"]
+    },
+    "UserRelation": {
+      "title": "UserRelation",
+      "description": "Follow or block relationship record.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/PrivateUser" }, "description": "Private user data and GDPR settings." },
+    "/users/{userId}/following/{targetId}": { "schema": { "$ref": "#/entities/UserRelation" }, "description": "Neighbors followed by the user." },
+    "/users/{userId}/blocked/{targetId}": { "schema": { "$ref": "#/entities/UserRelation" }, "description": "Users blocked by the user." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Per-user real-time notifications." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public neighborhood profiles without PII." },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Local social news feed posts." },
+    "/posts/{postId}/likes/{userId}": { "schema": { "$ref": "#/entities/PostLike" }, "description": "Per-user likes on posts." },
+    "/posts/{postId}/comments/{commentId}": { "schema": { "$ref": "#/entities/Comment" }, "description": "Comments and threaded replies on posts." },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/ServiceListing" }, "description": "Local services marketplace listings." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "One-to-one private messaging threads." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Messages inside private threads." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Verified five-star neighbor reviews." },
+    "/community_items/{itemId}": { "schema": { "$ref": "#/entities/CommunityItem" }, "description": "Events, announcements, donations, exchanges, and lost & found." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ModerationReport" }, "description": "Moderation reports submitted by neighbors." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/CategoryConfig" }, "description": "Admin-managed neighborhood categories." }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mions Entraide",
+  "description": "Réseau social local et plateforme d'entraide et de services entre voisins à Mions, France.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
