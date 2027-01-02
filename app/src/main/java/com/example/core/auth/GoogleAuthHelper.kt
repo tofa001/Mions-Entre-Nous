@@ -19,6 +19,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -125,26 +126,41 @@ fun onGoogleSignInClicked(
         .addCredentialOption(signInOption)
         .build()
 
-    scope.launch {
+    scope.launch(Dispatchers.Main) {
         try {
-            val credential = credentialManager.getCredential(activity, request).credential
+            val result = credentialManager.getCredential(activity, request)
+            val credential = result.credential
             if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
+                val authResult = Firebase.auth
+                    .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                    .await()
+                if (authResult.user != null || Firebase.auth.currentUser != null) {
+                    onAuthSuccess()
+                } else {
+                    onAuthError("Connexion Google reçue mais session Firebase vide.")
+                }
             } else {
-                onAuthError("Type d'identifiant inattendu.")
+                onAuthError("Type d'identifiant inattendu (${credential.type}).")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w(TAG, "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val msg = e.message.orEmpty()
+            Log.w(TAG, "Google Sign-In flow cancelled or dismissed: $msg", e)
+            val isPlainUserCancel = msg.isBlank() ||
+                msg.contains("cancelled by the user", ignoreCase = true) ||
+                msg.contains("canceled by the user", ignoreCase = true)
+            if (isPlainUserCancel) {
+                onAuthCancelled()
+            } else {
+                onAuthError("GetCredentialCancellationException: $msg")
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Google Sign-In failed", e)
             val detail = listOfNotNull(
                 e.javaClass.simpleName,
-                e.localizedMessage?.takeIf { it.isNotBlank() }
+                e.localizedMessage?.takeIf { it.isNotBlank() } ?: e.message?.takeIf { it.isNotBlank() }
             ).joinToString(": ")
             onAuthError(detail.ifBlank { "Erreur d'authentification" })
         }
