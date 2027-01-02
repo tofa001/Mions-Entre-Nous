@@ -42,6 +42,12 @@ jobs:
           "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
           ls -la "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
 
+      - name: Restore cached debug keystore
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: mions-entraide-debug-keystore-v1
+
       - name: Prepare debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -54,7 +60,7 @@ jobs:
               printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > debug.keystore
               echo "Restored debug.keystore from GitHub Secret DEBUG_KEYSTORE_BASE64"
             else
-              echo "::warning::debug.keystore.base64 missing! Generating a new debug keystore. Add its SHA-1 below to Firebase Console (Project Settings -> Android app -> Add fingerprint) or Google Sign-In will fail!"
+              echo "::warning::debug.keystore.base64 missing! Generating a debug keystore (cached for future runs). Add BOTH SHA1 and SHA256 below to Firebase Console -> Project Settings -> com.aistudio.mionsentrenous.kvrpzm -> Add fingerprint."
               keytool -genkeypair -v \
                 -keystore debug.keystore \
                 -storepass android \
